@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>동아리 홍보</title>
+  <!-- 한국어 가독 폰트 (외부 로드, 단일 파일 내 링크만 사용) -->
+  <link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" rel="stylesheet" />
+  <style>
+    :root{
+      --bg:#000000;
+      --fg:#ffffff;
+      --accent:#faa71b;
+      --muted:#bdbdbd;
+    }
+    *{ box-sizing:border-box; }
+    html,body{
+      margin:0; padding:0;
+      background:var(--bg); color:var(--fg);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo",
+                   "Noto Sans KR", "Malgun Gothic", Segoe UI, Roboto, sans-serif;
+    }
+    a{ color:inherit; text-decoration:none; }
+    .wrap{
+      max-width:1100px;
+      margin:0 auto;
+      padding:56px 20px 100px;
+    }
+    header{
+      display:flex; align-items:center; justify-content:center;
+      flex-direction:column; gap:18px; text-align:center;
+    }
+    header img.logo{
+      width:min(360px, 60vw);
+      height:auto; display:block;    }
+    .tagline{
+      font-size: clamp(20px, 4vw, 36px);
+      font-weight: 700;
+      letter-spacing:-0.02em;
+      color:#fff;
+    }
+    .hero{
+      margin-top:28px;
+
+      border-radius:16px;
+      overflow:hidden;
+        }
+    .hero img{
+      width:100%; height:auto; display:block;
+    }
+
+    .section-title{
+      margin:64px 0 20px;
+      font-size: clamp(22px, 3.2vw, 28px);
+      font-weight:800;
+      color: var(--accent);
+      letter-spacing:-0.02em;
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:20px;
+    }
+    @media (max-width: 900px){
+      .grid{ grid-template-columns: 1fr 1fr; }
+    }
+    @media (max-width: 560px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+
+    .card{
+      border:1px solid rgba(250,167,27,.25);
+      border-radius:16px; overflow:hidden;
+      background: rgba(255,255,255,0.02);
+      transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+    }
+    .card:hover{
+      transform: translateY(-2px);
+      border-color: var(--accent);
+      box-shadow: 0 8px 32px rgba(250,167,27,.18);
+    }
+    .thumb{
+      aspect-ratio: 16/10;
+      background:#111;
+      display:block; width:100%; overflow:hidden;
+    }
+    .thumb img{
+      width:100%; height:100%; object-fit:cover; display:block;
+    }
+    .card-body{
+      padding:16px 16px 18px;
+      display:flex; flex-direction:column; gap:10px;
+    }
+    .title{
+      font-size:18px; font-weight:800; color:#fff;
+      display:flex; align-items:center; gap:8px;
+    }
+    .dot{
+      width:8px; height:8px; border-radius:50%; background:var(--accent);
+      box-shadow:0 0 0 4px rgba(250,167,27,.18);
+      flex:0 0 auto;
+    }
+    .desc{
+      color: var(--muted);
+      font-size:14px; line-height:1.5;
+      min-height: 42px;
+    }
+    .actions{
+      margin-top:6px;
+      display:flex; gap:8px; align-items:center;
+    }
+    .btn{
+      border:1px solid var(--accent);
+      color:#000;
+      background: var(--accent);
+      font-weight:700;
+      padding:10px 14px;
+      border-radius:12px;
+      font-size:14px;
+      cursor:pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .btn:hover{ transform: translateY(-1px); box-shadow:0 6px 20px rgba(250,167,27,.32); }
+    .btn:active{ transform: translateY(0); box-shadow:none; }
+    .btn.ghost{
+      background: transparent;
+      color: var(--accent);
+      border-color: rgba(250,167,27,.45);
+    }
+    .btn.ghost:hover{
+      background: rgba(250,167,27,.1);
+      border-color: var(--accent);
+    }
+
+    /* Modal */
+    .modal{
+      position: fixed; inset:0;
+      background: rgba(0,0,0,.65);
+      display:none;
+      align-items: center; justify-content:center;
+      padding:20px;
+      z-index: 9999;
+    }
+    .modal.open{ display:flex; }
+    .modal-card{
+      width: min(1000px, 96vw);
+      height: min(80vh, 96vh);
+      background: #0b0b0b;
+      border:1px solid rgba(250,167,27,.3);
+      border-radius:16px;
+      overflow:hidden;
+      display:flex; flex-direction:column;
+    }
+    .modal-header{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:12px 14px;
+      background: rgba(250,167,27,.08);
+      border-bottom:1px solid rgba(250,167,27,.2);
+    }
+    .modal-title{
+      color:#fff; font-weight:800; letter-spacing:-0.02em;
+      display:flex; align-items:center; gap:10px;
+    }
+    .modal-title .tag{
+      color:#000; background:var(--accent);
+      font-size:12px; font-weight:800;
+      padding:4px 8px; border-radius:999px;
+    }
+    .close{
+      appearance:none; border:none; outline:none; cursor:pointer;
+      background: transparent; color: var(--fg); font-weight:800;
+      border:1px solid rgba(250,167,27,.45);
+      padding:8px 12px; border-radius:10px;
+    }
+    .close:hover{ background: rgba(250,167,27,.12); border-color: var(--accent); }
+    .viewer{
+      flex:1; min-height:0; background:#000;
+      display:flex;
+    }
+    .viewer iframe, .viewer object, .viewer embed{
+      width:100%; height:100%; border:0;
+      background:#000;
+    }
+
+    footer{
+      margin-top:60px; padding-top:24px; border-top:1px solid rgba(250,167,27,.25);
+      color:#8b8b8b; font-size:13px; text-align:center;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <!-- 상단 로고 -->
+      <img src="logo.png" alt="동아리 로고" class="logo"/>
+      <!-- 태그라인 (하얀 글씨) -->
+      <div class="tagline">Journey Starts From Us</div>
+
+      <!-- PR 이미지 -->
+      <div class="hero">
+        <img src="pr.png" alt="동아리 홍보 이미지">
+      </div>
+    </header>
+
+    <h2 class="section-title">Our Projects</h2>
+
+    <section class="grid" aria-label="Projects">
+      <!-- burnin -->
+      <article class="card">
+        <a class="thumb" href="javascript:void(0)" data-pdf="burnin.pdf" data-title="지친 당신을 위해" onclick="openPDF(this)">
+          <img src="burnin.png" alt="번인 썸네일" loading="lazy" />
+        </a>
+        <div class="card-body">
+          <div class="title"><span class="dot"></span>Burnin</div>
+          <p class="desc">지친 당신을 위해</p>
+          <div class="actions">
+            <button class="btn" data-pdf="burnin.pdf" data-title="지친 당신을 위해" onclick="openPDF(this)">자세히 보기</button>
+                   </div>
+        </div>
+      </article>
+
+      <!-- didimdol -->
+      <article class="card">
+        <a class="thumb" href="javascript:void(0)" data-pdf="didimdol.pdf" data-title="다시 읽는 한국 문학" onclick="openPDF(this)">
+          <img src="didimdol.png" alt="디딤돌 썸네일" loading="lazy" />
+        </a>
+        <div class="card-body">
+          <div class="title"><span class="dot"></span>디딤돌</div>
+          <p class="desc">다시 읽는 한국 문학</p>
+          <div class="actions">
+<button class="btn" onclick="window.location.href='https://dbook.kro.kr'">자세히 보기</button>
+
+          </div>
+        </div>
+      </article>
+
+      <!-- eroum -->
+      <article class="card">
+        <a class="thumb" href="javascript:void(0)" data-pdf="eroum.pdf" data-title="밝은 웃음을 찾아서" onclick="openPDF(this)">
+          <img src="eroum.png" alt="이로움 썸네일" loading="lazy" />
+        </a>
+        <div class="card-body">
+          <div class="title"><span class="dot"></span>이로움</div>
+          <p class="desc">이로움, 밝은 웃음을 찾아서</p>
+          <div class="actions">
+            <button class="btn" data-pdf="eroum.pdf" data-title="밝은 웃음을 찾아서" onclick="openPDF(this)">자세히 보기</button>
+          
+          </div>
+        </div>
+      </article>
+    </section>
+
+    <footer>
+      © <span id="year"></span> Journey Starts From Us
+    </footer>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="PDF Viewer">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span class="tag">PDF</span>
+          <span id="modalTitle">문서</span>
+        </div>
+        <button class="close" onclick="closePDF()" aria-label="닫기">닫기</button>
+      </div>
+      <div class="viewer">
+        <!-- 동적으로 채움 -->
+        <iframe id="pdfFrame" title="프로젝트 문서 보기" loading="lazy"></iframe>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 연도 표기
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const modal = document.getElementById('modal');
+    const pdfFrame = document.getElementById('pdfFrame');
+    const modalTitle = document.getElementById('modalTitle');
+
+    function openPDF(el){
+      const pdf = el.getAttribute('data-pdf');
+      const title = el.getAttribute('data-title') || '문서';
+      modalTitle.textContent = title;
+
+      // 일부 브라우저 PDF 플러그인 이슈 대응: iframe 기본, 실패 시 다운로드 유도
+      pdfFrame.src = pdf + '#toolbar=1&navpanes=0&scrollbar=1';
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      trapFocus(modal);
+    }
+
+    function closePDF(){
+      modal.classList.remove('open');
+      modal.setAttribute('aria-hidden', 'true');
+      // iframe 리소스 해제
+      pdfFrame.src = 'about:blank';
+      releaseFocus();
+    }
+
+    // 바깥 클릭 닫기
+    modal.addEventListener('click', (e)=>{
+      if(e.target === modal) closePDF();
+    });
+
+    // ESC 닫기
+    window.addEventListener('keydown', (e)=>{
+      if(e.key === 'Escape' && modal.classList.contains('open')) closePDF();
+    });
+
+    // 접근성: 포커스 트랩
+    let prevFocused = null;
+    function trapFocus(container){
+      prevFocused = document.activeElement;
+      const focusable = container.querySelectorAll('a, button, iframe, [tabindex]:not([tabindex="-1"])');
+      if(focusable.length) focusable[0].focus();
+      function handleTab(e){
+        if(e.key !== 'Tab') return;
+        const list = Array.from(focusable).filter(el => !el.hasAttribute('disabled'));
+        if(!list.length) return;
+        const first = list[0], last = list[list.length - 1];
+        if(e.shiftKey && document.activeElement === first){ last.focus(); e.preventDefault(); }
+        else if(!e.shiftKey && document.activeElement === last){ first.focus(); e.preventDefault(); }
+      }
+      container._trapHandler = handleTab;
+      container.addEventListener('keydown', handleTab);
+    }
+    function releaseFocus(){
+      if(modal._trapHandler) modal.removeEventListener('keydown', modal._trapHandler);
+      if(prevFocused) prevFocused.focus();
+    }
+  </script>
+</body>
+</html>
